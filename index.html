@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dhanasekar Thiyagarajan</title>
+<meta name="claude:search" content="Interactive 3D portfolio website of Dhanasekar Thiyagarajan, a full stack .NET and Angular developer. A realistic architect's scale model holds five projects, one per floor; scrolling moves the camera into each room, and visitors can drag to look around. Also has a table of skills by project, work history and contact. Also: three.js developer portfolio, personal site, online resume.">
+<meta name="description" content="Full stack developer in Salem, India. Angular, ASP.NET Core and SQL Server for construction, lending, manufacturing and healthcare software.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap">
+<style>
+/* An architect's model on a studio table. Colour comes from the materials in the scene; the page stays concrete, black and white, with crane yellow for the current floor only. */
+:root{color-scheme:light dark;--bg:light-dark(#d6d5d0,#1c1c1a);--ink:light-dark(#171716,#f0efea);--mute:light-dark(#4c4b47,#b4b2aa);--rule:light-dark(#a5a39c,#4a4944);--sheet:light-dark(#fff,#262623);--y:#f2b200}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;font-stretch:112%;line-height:1.05;letter-spacing:-.022em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,3.8vw,48px)}p{margin:0;max-width:60ch;text-wrap:pretty}a{color:inherit}
+.band{padding:clamp(56px,8vw,120px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-80px;z-index:9;background:var(--ink);color:var(--bg);padding:12px 16px}.skip:focus{top:8px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#work">Skip to projects</a>
+<style>
+nav{display:flex;flex-wrap:wrap;gap:0 28px;justify-content:flex-end;padding:8px max(5vw,16px)}
+nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:500;text-decoration:none}nav a:hover{text-decoration:underline;text-underline-offset:5px}
+nav span{margin-right:auto;align-self:center}
+.stage{display:grid;grid-template-columns:minmax(0,1fr)}.stage>*{grid-area:1/1}
+#view{position:sticky;top:0;height:100vh;align-self:start;overflow:hidden}
+#scene{position:absolute;inset:0;width:100%;height:100%;opacity:0;touch-action:pan-y;transition:opacity .7s}
+#view svg{display:none;position:absolute;right:4vw;bottom:0;width:48%;height:88%}#view svg a text{font:600 25px Archivo,Arial,sans-serif;fill:#1b1b1a}
+.live #scene{opacity:1}.flat svg{display:block!important}.flat #scene,.flat .ctl{display:none}
+.lift{position:absolute;right:max(12px,1.6vw);top:50%;transform:translateY(-50%);display:grid;background:var(--bg)}
+.lift a{display:grid;place-items:center;width:44px;height:44px;font:600 17px Archivo,Arial,sans-serif;font-variant-numeric:tabular-nums;text-decoration:none;color:var(--ink)}
+.lift a:hover{background:var(--sheet)}.lift a[aria-current]{background:var(--y);color:#171716}
+.ctl{position:absolute;right:max(12px,1.6vw);bottom:10px;display:flex;align-items:center;gap:16px;font-size:15px}.in-room .ctl span{display:none}
+#motion{min-height:44px;padding:0;border:0;background:none;color:inherit;font:500 15px Archivo,Arial,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.ctl{background:var(--bg);padding-inline:12px}
+.over{position:relative;pointer-events:none}.over>*{padding-inline:max(5vw,16px)}.over a,.over .in{pointer-events:auto}
+.say{min-height:calc(100vh - 60px);display:grid;align-content:center;justify-items:start;gap:22px;padding-block:24px 80px}
+.say>*{max-width:min(41vw,560px)}h1{font-size:clamp(34px,5vw,68px)}.say p{font-size:clamp(17px,1.55vw,21px);line-height:1.45}
+.go{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}
+.b{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border:0;background:var(--ink);color:var(--bg);font:600 16px Archivo,Arial,sans-serif;text-decoration:none;cursor:pointer}.b:hover{background:light-dark(#3a3936,#fff)}
+.go .l{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:5px}
+.fl{min-height:125vh;display:grid;align-content:center;padding-block:24px}
+.fl .in{width:min(39vw,500px);margin:0}
+.fl h3{font-size:clamp(28px,3.3vw,46px)}.fl .m{margin-top:16px;font-weight:600}.fl .c{color:var(--mute)}
+.fl .d{margin-top:22px;font-size:clamp(17px,1.5vw,20px);line-height:1.45}
+.fl ul{list-style:none;margin:20px 0 0;padding:0;font-size:16px;line-height:1.45}.fl li{padding:9px 0;border-top:1px solid var(--rule)}
+.fl .t{padding-top:10px;border-top:1px solid var(--rule);font-size:15px;color:var(--mute)}.fl .t b{font-weight:600;color:var(--ink)}
+@media(max-width:640px){nav{gap:0 20px;justify-content:flex-start}nav span{display:none}
+.stage{display:block}#view{height:48vh;z-index:2;background:var(--bg);border-bottom:1px solid var(--rule)}#view svg{right:0;width:100%;height:96%}
+.lift{right:4px}.ctl{right:auto;left:16px;bottom:auto;top:0;padding:0;background:none}.ctl span{display:none}
+.say{min-height:0;padding-block:30px 48px}.say>*{max-width:none}h1{font-size:clamp(34px,10.5vw,44px)}
+.over .fl{min-height:0;padding-block:36px 64px;scroll-margin-top:48vh}.fl .in{width:auto}.fl h3{font-size:32px}}
+</style>
+<nav aria-label="Main"><span>Salem, India</span><a href="#work">Projects</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#contact">Contact</a></nav>
+<main>
+<div class="stage" id="top">
+<div id="view"><svg viewBox="0 0 640 740" role="group" aria-label="A building with one floor for each project. A crane is adding the newest floor.">
+<circle cx="120" cy="96" r="52" fill="#c9c8c2"/>
+<path d="M0 740V560h40v-50h46v230zM560 740V470h44v60h36v210z" fill="#c9c8c2"/>
+<!-- crane -->
+<g stroke="#f2b200" fill="none" stroke-width="6" stroke-linejoin="round"><path d="M548 740V52M584 740V52M548 740l36-43-36-43 36-43-36-43 36-43-36-43 36-43-36-43 36-43-36-43 36-43-36-43 36-43-36-43 36-43-36-43 36-43"/><path d="M200 78h430M200 78l28-22h320M228 56l28 22 28-22 28 22 28-22 28 22 28-22 28 22 28-22 28 22 28-22 28 22M566 10L300 56M566 10l60 68M548 52L566 10l18 42"/></g>
+<path d="M596 78h40v44h-40z" fill="#c9c8c2"/><path d="M538 82h34v40h-34z" fill="#fff" stroke="#f2b200" stroke-width="6"/>
+<path d="M270 80v32M270 112l-52 26M270 112l52 26" stroke="#c9c8c2" stroke-width="3" fill="none"/><path d="M204 138h132v14H204z" fill="#f2b200"/><path d="M204 147h132v5H204z" fill="#8a5a36"/>
+<!-- floor 5: under construction -->
+<a href="#designlite" aria-label="DesignLite project"><rect class="r" x="80" y="190" width="440" height="110" fill="#f1f0ec"/>
+<path d="M80 190v110M190 190v110M410 190v110M520 190v110" stroke="#1b1b1a" stroke-width="10"/><path d="M410 296l110-100M520 296L410 196" stroke="#1b1b1a" stroke-width="4"/>
+<path d="M326 246h62v40h-62z" fill="#22384f"/><path d="M334 278v-14l14-10 14 10v14zM368 256h12M368 264h12" stroke="#fff" stroke-width="3" fill="none"/><path d="M332 286l-8 14M382 286l8 14" stroke="#1b1b1a" stroke-width="5"/>
+<circle cx="290" cy="257" r="9" fill="#a5623c"/><path d="M279 256a11 11 0 0122 0z" fill="#f2b200"/><path d="M280 268h20v32h-20z" fill="#f2b200"/><path d="M298 274l22-8" stroke="#a5623c" stroke-width="6"/>
+<text x="204" y="228">DesignLite</text></a>
+<!-- floor 4: factory -->
+<a href="#erp" aria-label="ERP project"><rect class="r" x="80" y="300" width="440" height="110" fill="#a9b4ba"/>
+<path d="M250 382h252v12H250z" fill="#1b1b1a"/><g fill="#9ea2a5"><circle cx="262" cy="396" r="8"/><circle cx="318" cy="396" r="8"/><circle cx="374" cy="396" r="8"/><circle cx="430" cy="396" r="8"/><circle cx="490" cy="396" r="8"/></g>
+<g fill="#c98241"><path d="M270 350h36v32h-36zM336 350h36v32h-36z"/></g><path d="M284 350h8v32h-8zM350 350h8v32h-8z" fill="#f1f0ec"/>
+<path d="M404 318h84v64h-84z" fill="#22384f"/><path d="M466 318h22v64h-22z" fill="#1b1b1a"/><path d="M414 328h42v22h-42z" fill="#93aa9f"/><path d="M404 360h20v22h-20z" fill="#1b1b1a"/>
+<path d="M100 410v-46h50v46M100 387h50" stroke="#22384f" stroke-width="5" fill="none"/><path d="M107 368h16v17h-16zM128 372h16v13h-16zM107 391h22v17h-22z" fill="#c98241"/>
+<text x="98" y="338">ERP system</text></a>
+<!-- floor 3: lending -->
+<a href="#octcredit" aria-label="OctCredit project"><rect class="r" x="80" y="410" width="440" height="110" fill="#93aa9f"/>
+<path d="M392 426h104v62H392z" fill="#fff"/><g fill="none" stroke-width="10"><path d="M412 476a32 32 0 0116-28" stroke="#f2b200"/><path d="M430 447a32 32 0 0130 1" stroke="#f2b200"/><path d="M462 449a32 32 0 0114 27" stroke="#25493c"/></g><path d="M444 476l15-20" stroke="#1b1b1a" stroke-width="4"/>
+<path d="M250 484h120v8H250z" fill="#1b1b1a"/><path d="M262 492v28M358 492v28" stroke="#1b1b1a" stroke-width="6"/><path d="M296 454h44v26h-44z" fill="#1b1b1a"/><path d="M301 459h34v16h-34z" fill="#f2b200"/>
+<circle cx="236" cy="466" r="10" fill="#8a4f2d"/><path d="M224 478h22l4 42h-28z" fill="#25493c"/>
+<path d="M110 486h40v34h-40z" fill="#25493c"/><circle cx="130" cy="503" r="8" fill="#93aa9f"/><path d="M130 497v12M124 503h12" stroke="#25493c" stroke-width="3"/>
+<text x="98" y="448">OctCredit</text></a>
+<!-- floor 2: clinic -->
+<a href="#ortho" aria-label="Orthodontic platform project"><rect class="r" x="80" y="520" width="440" height="110" fill="#bfd1cc"/>
+<path d="M392 576l22 26h62l28-14" stroke="#2f6b66" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M444 608v22M424 628h42" stroke="#1b1b1a" stroke-width="7"/><path d="M500 520v22l-40 14" stroke="#1b1b1a" stroke-width="5" fill="none"/><path d="M438 552l28-6 4 14-28 8z" fill="#f2b200"/>
+<path d="M300 572c10-8 18 0 24 0s14-8 24 0c10 10 2 26-2 38-3 9-9 8-11-2-2-9-4-14-11-14s-9 5-11 14c-2 10-8 11-11 2-4-12-12-28-2-38z" fill="#fff"/><path d="M296 586h56" stroke="#9ea2a5" stroke-width="3"/><path d="M309 581h10v10h-10zM329 581h10v10h-10z" fill="#2f6b66"/>
+<path d="M104 602h92v28h-92z" fill="#2f6b66"/><path d="M116 580h34v22h-34z" fill="#1b1b1a"/><circle cx="174" cy="579" r="9" fill="#c98a5f"/><path d="M164 590h20v12h-20z" fill="#fff"/>
+<text x="98" y="558">Orthodontic platform</text></a>
+<!-- floor 1: house -->
+<a href="#kohhouse" aria-label="Koh house project"><rect class="r" x="80" y="630" width="440" height="110" fill="#cf9a82"/>
+<path d="M398 740v-52h84v52z" fill="#fff"/><path d="M384 692l56-42 56 42z" fill="#f2b200"/><path d="M440 650l56 42h-32z" fill="#8a5a36"/><path d="M430 706h20v34h-20z" fill="#1b1b1a"/><path d="M406 704h14v14h-14zM460 704h14v14h-14z" fill="#22384f"/>
+<path d="M346 740c-2-30 2-46 10-62" stroke="#8a4f2d" stroke-width="8" fill="none"/><path d="M356 678c-20-14-34-8-40 6 14-6 26-6 40-6zM356 678c-8-20-22-22-32-16 14 2 22 8 32 16zM356 678c4-20 18-22 28-14-12 2-20 8-28 14zM356 678c14-6 26 0 28 14-8-8-16-12-28-14z" fill="#25493c"/>
+<path d="M232 690h52v50h-52z" fill="#1b1b1a"/><path d="M238 696h40v44h-40z" fill="#22384f"/><path d="M258 696v44" stroke="#1b1b1a" stroke-width="4"/>
+<text x="98" y="668">Koh house</text></a>
+<path d="M70 295h460v10H70zM70 405h460v10H70zM70 515h460v10H70zM70 625h460v10H70z" fill="#1b1b1a"/><path d="M75 300v440M525 300v440" stroke="#1b1b1a" stroke-width="10"/>
+</svg>
+<canvas id="scene" role="img" aria-label="Scale model of a five-storey building with one project on each floor. The floor buttons go to the same projects."></canvas>
+<div class="lift" role="navigation" aria-label="Floors"><a href="#designlite" aria-label="Floor 5, DesignLite" title="DesignLite">5</a><a href="#erp" aria-label="Floor 4, ERP" title="ERP">4</a><a href="#octcredit" aria-label="Floor 3, OctCredit" title="OctCredit">3</a><a href="#ortho" aria-label="Floor 2, Orthodontic platform" title="Orthodontic platform">2</a><a href="#kohhouse" aria-label="Floor 1, Koh house" title="Koh house">1</a></div><div class="ctl"><span>Drag the model to turn it</span><button id="motion" type="button">Pause motion</button></div></div>
+<div class="over">
+<section class="say"><h1>Dhanasekar Thiyagarajan</h1><p>Full stack developer with four years’ experience in Angular, ASP.NET Core and SQL Server. Each floor of this building is a project I have worked on.</p><div class="go"><a class="b" href="#designlite">See the projects</a><a class="l" href="#contact">Email me</a></div></section>
+<div id="work"><h2 class="vh">Projects</h2></div>
+<article class="fl" id="designlite"><div class="in"><div><h3>DesignLite engineering calculation</h3><p class="m">March 2026 to present</p><p class="c">For L&amp;T Construction, at iSYS Technologies</p></div><div><p class="d">A web application construction engineers use to run calculations, produce reports and move work through approval.</p>
+<ul><li>Angular 14 screens with dynamic forms, validation and reusable components</li><li>ASP.NET Core Web APIs for the business logic, secured with JWT authentication and authorization</li><li>Report generation, with SQL queries, stored procedures and views tuned for it</li><li>Deployment and configuration on IIS for internal use</li></ul><p class="t"><b>Built with</b> ASP.NET Core Web API, Angular 14, SQL Server, Entity Framework Core, IIS</p></div></div></article>
+
+<article class="fl" id="erp"><div class="in"><div><h3>Enterprise resource planning</h3><p class="m">May to June 2026</p><p class="c">At iSYS Technologies</p></div><div><p class="d">A manufacturing ERP covering planning, production, sales, purchase, stores and quality control.</p>
+<ul><li>The planning route card: process sequencing, workflow validation and status management under complex business rules</li><li>Stored procedures for bill of materials generation, production planning and reporting</li><li>Bulk operations through table-valued parameters, so large batches save in one trip</li><li>Faster API responses and Angular rendering through query and component tuning</li></ul><p class="t"><b>Built with</b> ASP.NET Core, Angular, C#, SQL Server</p></div></div></article>
+
+<article class="fl" id="octcredit"><div class="in"><div><h3>OctCredit digital lending</h3><p class="m">November 2025 to February 2026</p><p class="c">For LNVS Fintech, at iSYS Technologies</p></div><div><p class="d">A digital lending and credit report platform, split into independent microservices.</p>
+<ul><li>Services for credit reports, identity verification, OTP, documents and partner integration</li><li>Credit report integration through Signzy APIs, from request and response handling to storage and refresh</li><li>Azure Key Vault for configuration secrets, and private Azure Blob Storage for documents and reports</li><li>UAT support and production issue resolution</li></ul><p class="t"><b>Built with</b> .NET Core, C#, React, SQL Server, REST APIs, microservices, Azure</p></div></div></article>
+
+<article class="fl" id="ortho"><div class="in"><div><h3>Orthodontic practice management</h3><p class="m">August 2023 to June 2025</p><p class="c">For Telliant Systems, at iSYS Technologies</p></div><div><p class="d">A platform for running orthodontic practices. My longest project so far, at nearly two years.</p>
+<ul><li>REST APIs in .NET Core, connected to the front end</li><li>Repository pattern and dependency injection, to keep the code testable</li><li>Database design, data migration and query optimization</li><li>Testing and deployment with QA and DevOps, using Azure DevOps pipelines</li></ul><p class="t"><b>Built with</b> .NET Core Web API, AngularJS, SQL Server, Azure, Jira</p></div></div></article>
+
+<article class="fl" id="kohhouse"><div class="in"><div><h3>Koh house</h3><p class="m">March 2022 to May 2023</p><p class="c">Thailand, at Innomax Software Solution</p></div><div><p class="d">My first professional project: a web application for a client in Thailand.</p>
+<ul><li>Models, views and controllers in ASP.NET MVC</li><li>Responsive screens in Bootstrap, JavaScript and jQuery</li><li>Data access with Entity Framework and ADO.NET</li><li>Requirement analysis, testing, deployment and production support</li></ul><p class="t"><b>Built with</b> ASP.NET MVC, C#, SQL Server</p></div></div></article>
+</div></div>
+
+<style>
+#skills{background:var(--sheet)}#skills h2+p,.ex h2+p{margin-top:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;margin-top:36px}
+thead th{padding:0 8px 12px;font-weight:600;text-align:center;vertical-align:bottom;font-size:16px}thead th:first-child{text-align:left;padding-left:0}
+tbody th{padding:0 12px 0 0;height:50px;text-align:left;font-weight:500;font-size:18px;line-height:1.25}tbody tr{border-top:1px solid var(--rule)}tbody tr:last-child{border-bottom:1px solid var(--rule)}
+td{text-align:center;width:13%}td i{display:inline-block;width:100%;height:16px;background:var(--ink);vertical-align:middle}td{padding:0 3px}
+tbody tr:hover{background:light-dark(#f3f2ee,#30302c)}
+@media(max-width:640px){thead th span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block}thead th{font-size:14px}tbody th{font-size:15px;height:48px}td{width:12.5%}}
+</style>
+<section class="band" id="skills"><div class="in"><h2>What I used, and where</h2><p>Filled blocks mark the technologies each project ran on.</p>
+<table><thead><tr><th scope="col">Technology</th><th scope="col"><span>DesignLite</span></th><th scope="col"><span>ERP</span></th><th scope="col"><span>OctCredit</span></th><th scope="col"><span>Orthodontic</span></th><th scope="col"><span>Koh house</span></th></tr></thead><tbody><tr><th scope="row">SQL Server</th><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td></tr><tr><th scope="row">C# and ASP.NET Core Web API</th><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">Angular</th><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">AngularJS</th><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">React</th><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">Entity Framework</th><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td></tr><tr><th scope="row">Stored procedures and views</th><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">Azure</th><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">Microservices</th><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">IIS deployment</th><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">ASP.NET MVC</th><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td></tr><tr><th scope="row">Bootstrap and jQuery</th><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td></tr></tbody></table></div></section>
+
+<style>
+.job{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,5fr);gap:6px clamp(20px,4vw,56px);padding:26px 0;border-top:1px solid var(--rule)}.job:first-of-type{margin-top:36px}
+.job h3{font-size:clamp(22px,2vw,28px)}.job .w{font-weight:600}
+@media(max-width:760px){.job{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band ex" id="experience"><div class="in"><h2>Experience and education</h2>
+<div class="job"><p class="w">Since August 2023</p><h3>iSYS Technologies</h3><p>Full stack developer, Chennai and Delhi. Client projects for L&amp;T Construction, LNVS Fintech and Telliant Systems, plus the ERP. Sprint planning, code reviews, testing and production support in Agile teams.</p></div>
+<div class="job"><p class="w">March 2022 to May 2023</p><h3>Innomax Software Solution</h3><p>.NET developer, Salem. ASP.NET MVC development for Koh house.</p></div>
+<div class="job"><p class="w">August 2017 to April 2020</p><h3>Bachelor of Engineering</h3><p>Institute of Road and Transport Technologies.</p></div></div></section>
+
+<style>
+.ct{background:#171716;color:#f0efea}.ct .in{display:grid;gap:20px;justify-items:start}
+.em{font-weight:600;font-stretch:112%;font-size:clamp(22px,5.4vw,72px);line-height:1.1;letter-spacing:-.025em;text-decoration-thickness:2px;text-underline-offset:.14em;overflow-wrap:anywhere}.em:hover{text-decoration-color:var(--y)}
+.ct .b{background:#f0efea;color:#171716}.ct .b:hover{background:#fff}.ct :focus-visible{outline-color:#f0efea}
+.ft{margin-top:clamp(32px,6vw,88px);font-size:15px;display:flex;flex-wrap:wrap;gap:8px 28px;width:100%;justify-content:space-between}.ft a{min-height:44px}
+</style>
+<section class="band ct" id="contact"><div class="in"><h2>Hiring, or have a project?</h2><a class="em" href="mailto:tdhanasekar99@gmail.com">tdhanasekar99@gmail.com</a><button class="b" id="copy" type="button" aria-live="polite">Copy email address</button>
+<footer class="ft"><span>Dhanasekar Thiyagarajan, Salem, India</span><a href="#top">Back to top</a></footer></div></section>
+</main>
+<script>{
+const b=document.getElementById('copy');
+b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('tdhanasekar99@gmail.com');b.textContent='Email address copied'}catch{b.textContent='Select the address above to copy it'}setTimeout(()=>b.textContent='Copy email address',2500)});
+}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{
+const view=document.getElementById('view'),cv=document.getElementById('scene'),still=matchMedia('(prefers-reduced-motion:reduce)'),stop=document.getElementById('motion');
+const ids=['kohhouse','ortho','octcredit','erp','designlite'],names=['Koh house','Orthodontic platform','OctCredit','ERP','DesignLite'];
+const secs=ids.map(i=>document.getElementById(i)),keys=ids.map(i=>document.querySelector('.lift a[href="#'+i+'"]'));
+const start=()=>{
+const T=THREE,R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(26,1,1,260),lin=c=>new T.Color(c).convertSRGBToLinear();
+
+/* studio: soft boxes reflected in every surface */
+const studio=new T.Scene(),panel=(w,h,x,y,z,p)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(p,p,p*.97),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);studio.add(m)};
+studio.add(new T.Mesh(new T.BoxGeometry(40,40,40),new T.MeshBasicMaterial({color:lin('#a3a19c'),side:T.BackSide})));
+panel(22,16,-15,12,9,5);panel(9,20,17,3,8,2.2);panel(26,26,0,19,0,2.6);
+const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(studio,.035).texture;
+
+/* materials with grain */
+const tex=(w,h,draw,rx=1,ry=1)=>{const k=document.createElement('canvas');k.width=w;k.height=h;draw(k.getContext('2d'),w,h);const t=new T.CanvasTexture(k);t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;return t};
+let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const planks=tex(1024,512,(c,w,h)=>{const n=8,ph=h/n;for(let i=0;i<n;i++){let x=-rnd()*300;while(x<w){const l=260+rnd()*240,s=rnd()*22;c.fillStyle=`rgb(${214-s},${183-s},${143-s*1.1})`;c.fillRect(x,i*ph,l,ph);for(let j=0;j<16;j++){c.strokeStyle=`rgba(120,82,44,${.05+rnd()*.1})`;c.beginPath();const y=i*ph+rnd()*ph;c.moveTo(x,y);c.bezierCurveTo(x+l*.3,y+rnd()*8-4,x+l*.6,y+rnd()*8-4,x+l,y);c.stroke()}c.fillStyle='rgba(70,45,22,.55)';c.fillRect(x,i*ph,1.5,ph);x+=l}c.fillRect(0,i*ph,w,1.5)}});
+const ply=tex(1024,64,(c,w,h)=>{for(let i=0;i<9;i++){c.fillStyle=i%2?'#a77f50':'#dcc096';c.fillRect(0,i*h/9,w,h/9+1)}for(let i=0;i<500;i++){c.fillStyle=`rgba(80,50,20,${rnd()*.12})`;c.fillRect(rnd()*w,rnd()*h,20+rnd()*60,1)}});
+const grit=tex(512,512,(c,w,h)=>{c.fillStyle='#bdbbb5';c.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=150+rnd()*80|0;c.fillStyle=`rgba(${v},${v},${v-4},.35)`;c.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1+rnd()*2)}},2,2);
+const M=(c,rough=.75,metal=0,map=null)=>({c,rough,metal,map});
+const K={card:M('#f1f0ec',.9),wood:M('#ffffff',.62,0,planks),conc:M('#ffffff',.95,0,grit),steel:M('#9ea2a5',.32,.85),black:M('#1d1d1c',.55),yellow:M('#f2b200',.45,.1),teak:M('#8a5a36',.6),brass:M('#b98d45',.3,.9),glass:M('#c9dcdc',.08,.1),kraft:M('#b88a5a',.85),green:M('#5d7350',.9),primer:M('#8e3a28',.6,.2),paper:M('#ffffff',.9),teal:M('#2f6b66',.6),bottle:M('#25493c',.7),slate:M('#5d6e78',.65),clinic:M('#a9c3bd',.8),clay:M('#b4694c',.85),ink:M('#22384f',.7),skin:M('#e4e2dc',.8),water:M('#3f8d93',.08,.1)};
+/* each floor owns its materials so it can fade back to plain model board */
+let own=null;const pools=[],shared={list:{}};
+const mat=k=>{const p=(own||shared).list;if(!p[k]){const d=K[k],m=new T.MeshStandardMaterial({color:lin(d.c),roughness:d.rough,metalness:d.metal,map:d.map,envMapIntensity:.62});m.userData={c:lin(d.c),metal:d.metal,rough:d.rough};if(k=='glass'){m.transparent=true;m.opacity=.35}p[k]=m}return p[k]};
+const board=lin('#e6e4df');
+const box=new T.BoxGeometry(1,1,1),ball=new T.SphereGeometry(1,28,18);
+const put=(p,g,c,x,y,z)=>{const m=new T.Mesh(g,mat(c));m.position.set(x,y,z);m.castShadow=c!='glass';m.receiveShadow=true;p.add(m);return m};
+const B=(p,w,h,d,x,y,z,c)=>{const m=put(p,box,c,x,y+h/2,z);m.scale.set(w,h,d);return m};
+const C=(p,r,s,h,x,y,z,c,n=28)=>put(p,new T.CylinderGeometry(r,s,h,n),c,x,y+h/2,z);
+const S=(p,r,x,y,z,c)=>{const m=put(p,ball,c,x,y,z);m.scale.setScalar(r);return m};
+const zed=new T.Vector3(0,0,1),bar=(p,a,b,t,c)=>{const u=new T.Vector3(...a),v=new T.Vector3(...b),m=put(p,box,c,0,0,0);m.position.copy(u).add(v).multiplyScalar(.5);m.scale.set(t,t,u.distanceTo(v));m.quaternion.setFromUnitVectors(zed,v.clone().sub(u).normalize());return m};
+/* plain scale figures, 1.7 m */
+const man=(p,x,y,z,ry=0,c='card',hat)=>{const g=new T.Group();g.position.set(x,y,z);g.rotation.y=ry;p.add(g);C(g,.075,.05,.6,-.08,0,.03,'black',12);C(g,.075,.05,.6,.08,0,-.03,'black',12);const t=C(g,.17,.12,.46,0,.56,0,c,18);t.scale.z=.65;S(g,.17,0,1.01,0,c).scale.set(.17,.06,.11);C(g,.045,.035,.44,-.2,.55,.02,c,10).rotation.z=-.1;C(g,.045,.035,.44,.2,.55,.02,c,10).rotation.z=.1;S(g,.1,0,1.17,0,'skin').scale.y=.125;if(hat){S(g,.12,0,1.21,0,'yellow').scale.y=.1;C(g,.15,.15,.015,0,1.2,.02,'yellow')}return g};
+
+/* plinth, and shadows that fall straight onto the page */
+B(scene,14,.5,9,2.1,-.5,.7,'wood');B(scene,14.02,.42,9.02,2.1,-.46,.7,'conc').material=new T.MeshStandardMaterial({map:ply,roughness:.7,envMapIntensity:.6});
+const catcher=new T.Mesh(new T.PlaneGeometry(200,200),new T.ShadowMaterial({opacity:.2}));catcher.rotation.x=-Math.PI/2;catcher.position.y=-.5;catcher.receiveShadow=true;scene.add(catcher);
+/* trees the way model makers do them: discs of card on a dowel */
+const tree=(x,z,s)=>{C(scene,.035,.035,2.5*s,x,0,z,'teak',10);for(let i=0;i<9;i++){const a=i/8;C(scene,.1+Math.sin(a*2.75+.25)*.72*s,.1+Math.sin(a*2.75+.25)*.72*s,.035,x+rnd()*.06,.75*s+a*1.75*s,z+rnd()*.06,'card',26)}};
+tree(6.2,1.6,1.25);tree(8,2.4,1);tree(8.2,.1,1.15);
+for(let i=0;i<3;i++)C(scene,.2,.2,3,5.7+i*.42,-1.3,3.9,'steel').rotation.x=1.571;for(let i=0;i<2;i++)C(scene,.2,.2,3,5.91+i*.42,-.94,3.9,'steel').rotation.x=1.571;
+man(scene,-1.6,0,4.2,.6);man(scene,-1,0,4.4,-.8);man(scene,2.6,0,4,2.2);
+
+/* five floors */
+const H=2.7,back=['clay','clinic','bottle','slate',null],floors=[],glow=[],signs=[];
+for(let i=0;i<5;i++){
+ own={list:{}};pools.push(own);const g=new T.Group();g.position.y=i*H;g.userData.i=i;scene.add(g);floors.push(g);
+ B(g,8.6,.42,5.6,0,0,0,'card');B(g,8.3,.05,5.3,0,.42,0,i==4?'conc':'wood');
+ for(const x of[-4.12,4.12])for(const z of[2.62,-2.62])B(g,.2,H-.42,.2,x,.42,z,'card');
+ if(i<4){B(g,8.05,H-.42,.12,0,.42,-2.64,back[i]);B(g,.12,H-.42,1.7,4.14,.42,-1.7,'card');B(g,.12,.55,3.4,4.14,.42,.8,'card');B(g,.12,.3,3.4,4.14,H-.3,.8,'card');B(g,.05,1.45,3.4,4.14,.95,.8,'glass');for(const z of[-.3,.8,1.9])B(g,.1,1.45,.06,4.14,.95,z,'black');
+  B(g,7.9,.1,.05,0,.47,-2.56,'card')}
+ else{for(const x of[-1.4,1.4])B(g,.16,H-.42,.16,x,.42,-2.62,'steel');B(g,8.4,.16,.16,0,H-.16,-2.62,'steel');B(g,.16,.16,5.2,4.12,H-.16,0,'steel');for(const s of[-1,1]){bar(g,[s*4,.5,-2.62],[s*1.4,H-.16,-2.62],.05,'steel');bar(g,[s*1.4,.5,-2.62],[s*4,H-.16,-2.62],.05,'steel')}
+  for(const x of[-3,-1.5,0,1.5,3])C(g,.02,.02,.5,x,H,-2.62,'black',8);for(let j=0;j<8;j++)B(g,.03,.75,.03,-3.9+j*1.115,.42,2.68,'yellow');B(g,7.9,.03,.03,0,1.14,2.68,'yellow');B(g,7.9,.03,.03,0,.8,2.68,'yellow')}
+ const k=document.createElement('canvas');k.width=2048;k.height=100;const x=new T.CanvasTexture(k);x.encoding=T.sRGBEncoding;x.anisotropy=16;
+ const s=new T.Mesh(new T.PlaneGeometry(8.4,.41),new T.MeshBasicMaterial({map:x,transparent:true,toneMapped:false}));s.position.set(0,.21,2.812);g.add(s);signs.push([k,x]);
+ if(i<4){const l=new T.PointLight('#ffd9a0',0,7,1.8);l.position.set(-.4,2,.9);g.add(l);glow.push(l);for(const x of[-2.2,1.6]){C(g,.012,.012,.42,x,H-.42,.9,'black',6);C(g,.06,.2,.16,x,H-.56,.9,'black')}}
+}
+const letter=()=>signs.forEach(([k,x],i)=>{const c=k.getContext('2d');c.clearRect(0,0,2048,100);c.fillStyle='#1b1b1a';c.font='600 66px Archivo,Arial,sans-serif';c.textBaseline='middle';c.fillText(names[i],26,54);x.needsUpdate=true});
+letter();document.fonts?.load('600 66px Archivo').then(letter,()=>{});
+const f=.47,[koh,ort,oct,erp,des]=floors;
+
+/* Koh house: a gabled timber house beside a pool */
+own=pools[0];
+B(koh,3.1,.14,2.5,1.9,f,-.7,'conc');B(koh,2.6,.95,1.7,1.9,f+.14,-.9,'paper');
+const gs=new T.Shape();gs.moveTo(-1.55,0);gs.lineTo(0,.78);gs.lineTo(1.55,0);gs.lineTo(1.42,-.05);gs.lineTo(0,.66);gs.lineTo(-1.42,-.05);const gr=put(koh,new T.ExtrudeGeometry(gs,{depth:2.4,bevelEnabled:false}),'teak',1.9,f+1.08,-2.1);
+const gf=new T.Shape();gf.moveTo(-1.3,0);gf.lineTo(1.3,0);gf.lineTo(0,.64);put(koh,new T.ExtrudeGeometry(gf,{depth:1.7,bevelEnabled:false}),'paper',1.9,f+1.08,-1.75);
+for(let j=0;j<9;j++)B(koh,.05,.95,.05,.75+j*.11,f+.14,-.02,'teak');B(koh,.95,.72,.03,2.45,f+.2,-.04,'black');B(koh,.42,.62,.04,2.2,f+.25,-.03,'glass');B(koh,.42,.62,.04,2.68,f+.25,-.03,'glass');for(const x of[.62,3.18])C(koh,.04,.04,1,x,f+.14,.15,'teak',10);
+B(koh,3.1,.1,1.9,-2.1,f,1.1,'conc');B(koh,2.6,.03,1.35,-2.1,f+.09,1.1,'water');for(const z of[.1,.3])B(koh,3.4,.05,.14,-2.1,f+.1,z-.1,'teak');
+for(const x of[-3,-2]){B(koh,.36,.06,.9,x,f+.2,-.75,'teak');const b=B(koh,.36,.05,.45,x,f+.3,-1.32,'paper');b.rotation.x=.7}
+for(let j=0;j<6;j++)C(koh,.05-j*.004,.055-j*.004,.26,-.35+j*j*.012,f+j*.25,-1.2,'teak',12).rotation.z=-.05*j;
+for(let j=0;j<9;j++){const a=j*.698,l=put(koh,ball,'green',-.05+Math.cos(a)*.42,f+1.46+(j%2)*.06,-1.2+Math.sin(a)*.42);l.scale.set(.46,.025,.09);l.rotation.set(0,-a,-.4,'YXZ')}
+man(koh,-.1,f,.9,-.5);man(koh,3.4,f,1.4,-.9,'ink');
+
+/* Clinic: treatment chair, braces model, reception */
+own=pools[1];
+const ch=new T.Group();ch.position.set(1.9,f,.5);ort.add(ch);C(ch,.42,.46,.06,0,0,0,'steel');C(ch,.09,.12,.45,0,.06,0,'steel');
+B(ch,1.05,.14,.62,0,.5,0,'teal');B(ch,.95,.03,.52,0,.64,0,'teal');const bk=B(ch,1.05,.14,.58,.92,.82,0,'teal');bk.rotation.z=.75;const hd=B(ch,.34,.12,.34,1.42,1.32,0,'teal');hd.rotation.z=.75;const lg=B(ch,.85,.12,.5,-.85,.4,0,'teal');lg.rotation.z=.28;for(const z of[-.36,.36])B(ch,.6,.05,.07,.15,.82,z,'black');
+C(ort,.05,.07,1.9,3.5,f,-.4,'steel');bar(ort,[3.5,f+1.85,-.4],[2.9,f+1.95,.1],.05,'steel');bar(ort,[2.9,f+1.95,.1],[2.6,f+1.6,.45],.05,'steel');C(ort,.2,.26,.1,2.6,f+1.5,.45,'paper');
+B(ort,.55,.05,.4,.9,f+.8,1.2,'steel');C(ort,.03,.03,.8,.9,f,1.2,'steel');for(let j=0;j<4;j++)B(ort,.03,.02,.22,.74+j*.1,f+.85,1.2,'black');C(ort,.2,.2,.08,1.1,f+.5,-.7,'teal');C(ort,.03,.2,.5,1.1,f,-.7,'steel');
+const tooth=new T.Group();tooth.position.set(-.7,f+.7,-1.5);ort.add(tooth);C(ort,.42,.42,.62,-.7,f,-1.5,'wood');
+S(tooth,1,0,.66,0,'paper').scale.set(.44,.32,.32);for(const x of[-.2,.2]){S(tooth,.225,x,.85,.02,'paper');C(tooth,.2,.035,.62,x*1.05,.02,0,'paper').rotation.z=-x*.5}
+B(tooth,.92,.025,.02,0,.68,.33,'steel');for(const x of[-.2,.2]){B(tooth,.15,.15,.06,x,.61,.31,'steel');B(tooth,.17,.03,.03,x,.67,.36,'black')}
+B(ort,2.1,.78,.5,-2.7,f,.9,'paper');B(ort,2.25,.05,.7,-2.7,f+.78,.88,'wood');B(ort,.5,.32,.03,-3,f+.92,.85,'black');B(ort,.05,.1,.05,-3,f+.83,.85,'black');
+for(let j=0;j<3;j++)B(ort,.36,.5,.03,-3.1+j*.55,f+1.05,-2.55,'paper');for(let j=0;j<3;j++)B(ort,.22,.05,.04,-3.1+j*.55,f+1.28,-2.52,j==1?'brass':'teal');
+B(ort,1.7,.75,.45,2.4,f,-2.3,'paper');B(ort,1.75,.04,.5,2.4,f+.75,-2.3,'steel');B(ort,.02,.7,.02,2.4,f+.02,-2.07,'black');B(ort,1.7,.5,.3,2.4,f+1.4,-2.4,'paper');
+man(ort,-2.5,f,.3,0,'teal');man(ort,2.15,f,1.35,3,'paper');
+
+/* Lending office: desks, credit gauge, document archive, safe */
+own=pools[2];
+const desk=(x,z)=>{B(oct,1.7,.05,.8,x,f+.72,z,'wood');for(const a of[-.8,.8])for(const b of[-.35,.35])B(oct,.04,.72,.04,x+a,f,z+b,'black');B(oct,.62,.38,.03,x,f+.92,z-.1,'black');B(oct,.56,.32,.01,x,f+.95,z-.08,'paper');for(let j=0;j<4;j++)B(oct,.08,.07+j*.05,.01,x-.18+j*.12,f+.98,z-.07,'brass');B(oct,.06,.2,.04,x,f+.75,z-.12,'black');B(oct,.42,.02,.14,x,f+.77,z+.18,'card');B(oct,.24,.05,.32,x+.6,f+.77,z+.05,'paper');
+ B(oct,.42,.06,.42,x,f+.42,z-.75,'black');B(oct,.42,.5,.05,x,f+.55,z-.97,'black');C(oct,.03,.2,.42,x,f,z-.75,'steel')};desk(-1.6,.9);desk(.7,.9);
+B(oct,2.5,1.45,.05,-.5,f+.55,-2.54,'paper');['teal','brass','primer'].forEach((c,j)=>{const m=put(oct,new T.TorusGeometry(.72,.075,12,24,.97),c,-.5,f+.85,-2.48);m.rotation.z=j*1.047+.04});
+const needle=new T.Group();needle.position.set(-.5,f+.85,-2.44);oct.add(needle);B(needle,.035,.58,.03,0,0,0,'black');S(needle,.07,0,0,0,'black');
+B(oct,1.05,1.15,.9,3,f,-1.8,'steel');B(oct,.9,1,.04,3,f+.07,-1.33,'black');C(oct,.17,.17,.06,3.1,f+.55,-1.27,'brass').rotation.x=1.571;for(let j=0;j<3;j++){const a=j*1.047;bar(oct,[3.1-Math.cos(a)*.27,f+.58-Math.sin(a)*.27,-1.22],[3.1+Math.cos(a)*.27,f+.58+Math.sin(a)*.27,-1.22],.03,'brass')}
+B(oct,1.3,1.75,.4,-3.2,f,-2.35,'wood');for(let j=0;j<4;j++){B(oct,1.2,.36,.02,-3.2,f+.07+j*.42,-2.14,'black');for(let i=0;i<8;i++)B(oct,.11,.24+.06*(i%3),.04,-3.7+i*.14,f+.09+j*.42,-2.12,['paper','bottle','brass','card'][(i+j)%4])}
+B(oct,.9,.05,.5,2.9,f+.35,1.3,'wood');C(oct,.04,.15,.35,2.9,f,1.3,'black');for(const x of[2.1,3.6]){B(oct,.5,.28,.5,x,f+.08,1.3,'bottle');B(oct,.1,.35,.5,x+(x<3?-.22:.22),f+.3,1.3,'bottle')}
+man(oct,-1.6,f,.12,0,'paper');man(oct,1.9,f,.3,-.6,'ink');man(oct,.7,f,.12,0,'primer');
+
+/* ERP: production line, racking, quality bench */
+own=pools[3];
+B(erp,5.6,.08,.75,1,f+.62,.9,'black');for(const z of[.5,1.3])B(erp,5.6,.12,.05,1,f+.6,z,'steel');for(let j=0;j<7;j++)for(const z of[.55,1.25])B(erp,.06,.6,.06,-1.6+j*.87,f,z,'steel');for(let j=0;j<22;j++)C(erp,.035,.035,.72,-1.7+j*.258,f+.33,.9,'steel',10).rotation.x=1.571;
+const boxes=[0,1,2,3].map(()=>{const g=new T.Group();erp.add(g);B(g,.46,.38,.46,0,0,0,'kraft');B(g,.47,.385,.07,0,0,0,'card');B(g,.14,.1,.01,.1,.12,.232,'paper');return g});
+B(erp,1.25,.55,1.35,1.8,f+1.2,.9,'yellow');B(erp,1.25,1.75,.2,1.8,f,.15,'black');for(const x of[1.24,2.36])B(erp,.12,1.25,.14,x,f,1.5,'black');B(erp,.5,.28,.02,1.75,f+1.36,1.585,'black');B(erp,.4,.18,.01,1.75,f+1.41,1.597,'glass');const lamp=C(erp,.05,.05,.2,2.2,f+1.75,.9,'primer');
+for(const x of[-3.8,-2.1,-.4])for(const z of[-2.4,-1.75])B(erp,.07,2,.07,x,f,z,'ink');for(const y of[.12,.78,1.44]){for(const z of[-2.4,-1.75])B(erp,3.4,.08,.05,-2.1,f+y,z,'yellow');B(erp,3.4,.03,.65,-2.1,f+y+.08,-2.07,'wood');for(let j=0;j<6;j++)if((j*3+y*50|0)%5)B(erp,.42,.26+.12*(j%3),.46,-3.5+j*.56,f+y+.11,-2.07,j%3==1?'card':'kraft')}
+B(erp,1.6,.05,.65,2.7,f+.75,-1.9,'wood');for(const x of[2,3.4])B(erp,.05,.75,.55,x,f,-1.9,'steel');C(erp,.07,.09,.3,2.4,f+.8,-1.9,'black');C(erp,.05,.05,.2,2.4,f+1.05,-1.86,'steel').rotation.x=.5;B(erp,.4,.26,.02,3,f+.88,-2,'black');
+B(erp,1,.1,.8,-3.1,f,1.2,'wood');for(let j=0;j<4;j++)B(erp,.44,.36,.36,-3.33+(j%2)*.47,f+.1,1.02+(j>>1)*.38,'kraft');B(erp,.44,.36,.36,-3.33,f+.47,1.02,'kraft');
+man(erp,-2.1,f,.5,1.2,'slate',1);man(erp,2.7,f,-1.1,3.1,'card',1);
+
+/* DesignLite: site office, structural frame going up */
+own=pools[4];
+const ea=new T.Group();ea.position.set(.9,f,-1);ea.rotation.y=-.12;des.add(ea);const bd=new T.Group();bd.position.set(0,.55,0);bd.rotation.x=-.12;ea.add(bd);B(bd,2.4,1.4,.05,0,0,0,'ink');
+for(const[a,b,c,d,t]of[[-.95,.3,.2,.3,.03],[-.95,.3,-.95,.85,.03],[.2,.3,.2,.85,.03],[-1.05,.85,.3,.85,.05],[-.95,.85,-.37,1.2,.03],[.2,.85,-.37,1.2,.03],[-.37,.85,-.37,1.2,.02],[-.95,.3,-.37,.85,.012],[.2,.3,-.37,.85,.012],[-.95,.17,.2,.17,.012],[.5,1.2,1.05,1.2,.02],[.5,1.05,1.05,1.05,.02],[.5,.9,.9,.9,.02],[.5,.3,1.05,.3,.012],[.5,.6,1.05,.6,.012],[.5,.3,.5,.6,.012],[1.05,.3,1.05,.6,.012]])bar(bd,[a,b,.03],[c,d,.03],t,'paper');
+for(const x of[-.85,.85])bar(ea,[x,0,.25],[x,1.9,-.1],.05,'teak');bar(ea,[0,0,-.75],[0,1.85,-.15],.05,'teak');
+B(des,1.9,.05,.95,-2.5,f+.72,-1.3,'wood');for(const x of[-3.2,-1.8]){bar(des,[x,f,-1.65],[x,f+.72,-1.3],.05,'teak');bar(des,[x,f,-.95],[x,f+.72,-1.3],.05,'teak')}B(des,1.1,.01,.65,-2.6,f+.77,-1.3,'paper');C(des,.045,.045,.95,-2.5,f+.36,-.95,'paper',12).rotation.z=1.571;C(des,.06,.05,.12,-1.8,f+.77,-1.1,'card');
+for(let j=0;j<4;j++)B(des,1.9-j*.02,.1,.12,-2.6,f+(j>>1)*.12,1.25+(j%2)*.3,'primer');for(let j=0;j<4;j++)for(let k=0;k<5-(j==3?2:0);k++)B(des,.3,.13,.17,2.1+k*.32+(j%2)*.1,f+j*.135,1.5,'clay');
+for(let j=0;j<7;j++)C(des,.02,.02,1.6+rnd()*.5,3.3+j*.07,f,-1.9,'steel',8).rotation.z=-.06;
+man(des,-.55,f,.1,.7,'card',1);man(des,.6,f,.35,3,'yellow',1);man(des,-2.6,f,-2.05,0,'slate',1);
+
+/* crane */
+own=null;const Y='yellow',X=6.7,Z=-2,top=17.2;B(scene,1.9,.35,1.9,X,0,Z,'conc');
+for(const a of[-.42,.42])for(const b of[-.42,.42])B(scene,.1,top,.1,X+a,.3,Z+b,Y);
+for(let y=.5,s=1;y<top-.8;y+=.9,s=-s)for(const b of[-.42,.42]){bar(scene,[X-.42*s,y,Z+b],[X+.42*s,y+.9,Z+b],.045,Y);bar(scene,[X+b,y,Z-.42*s],[X+b,y+.9,Z+.42*s],.045,Y);bar(scene,[X-.42,y,Z+b],[X+.42,y,Z+b],.045,Y)}
+const jib=new T.Group();jib.position.set(X,top+.3,Z);scene.add(jib);C(jib,.62,.62,.28,0,0,0,'black');B(jib,.75,1,.75,-.1,.28,.85,'card');B(jib,.77,.45,.6,-.12,.7,.96,'black');
+for(const z of[-.32,.32])B(jib,14,.09,.09,-3.6,.36,z,Y);B(jib,9.8,.09,.09,-5.2,1.02,0,Y);
+for(let x=-10.2;x<-.4;x+=.7)for(const z of[-.32,.32]){bar(jib,[x,.4,z],[x+.35,1.06,0],.035,Y);bar(jib,[x+.35,1.06,0],[x+.7,.4,z],.035,Y)}for(let x=-10.4;x<3.3;x+=.7)B(jib,.04,.04,.64,x,.38,0,Y);
+for(const z of[-.25,.25])bar(jib,[0,.3,z],[0,2.8,0],.09,Y);bar(jib,[0,2.75,0],[-7,1.05,0],.03,'black');bar(jib,[0,2.75,0],[-3.4,1.05,0],.03,'black');bar(jib,[0,2.75,0],[3.2,.45,0],.03,'black');for(let j=0;j<3;j++)B(jib,.36,1.15,.8,2.2+j*.42,-.75,0,'conc');
+const load=new T.Group();load.position.set(-6.5,.22,0);jib.add(load);B(load,.5,.14,.7,0,0,0,'black');for(const z of[-.06,.06])bar(load,[0,0,z],[0,-1.2,z],.02,'black');B(load,.16,.24,.12,0,-1.35,0,Y);for(const s of[-1,1])bar(load,[0,-1.3,0],[s*1.25,-1.95,0],.02,'black');B(load,3.2,.05,.34,0,-2,0,'primer');B(load,3.2,.26,.05,0,-2.24,0,'primer');B(load,3.2,.05,.34,0,-2.28,0,'primer');
+
+/* light */
+const sun=new T.DirectionalLight('#fff',1);sun.position.set(-13,24,19);sun.target.position.set(1,6,0);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sun.shadow.radius=5;
+Object.assign(sun.shadow.camera,{left:-15,right:17,top:15,bottom:-15,near:1,far:70});scene.add(sun,sun.target);
+const dark=matchMedia('(prefers-color-scheme:dark)');let envI=1;
+const paint=()=>{const t=document.documentElement.dataset.theme,n=t?t=='dark':dark.matches;envI=n?.2:.6;sun.intensity=n?.55:2.5;sun.color.set(n?'#b9c6e6':'#fff1dc');R.toneMappingExposure=n?1.05:.86;catcher.material.opacity=n?.5:.24;glow.forEach(l=>l.intensity=n?2.6:.35);for(const p of[shared,...pools])for(const k in p.list)p.list[k].envMapIntensity=envI};
+paint();dark.addEventListener('change',paint);const themeWatch=new MutationObserver(paint);themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* camera follows the page */
+let W=1,Hh=1,narrow=false,on=-2,drag=0,want=0,down=null,seen=true,last=0,clock=2,run=!still.matches;
+const cur={x:1,y:8.6,z:0,d:75,yaw:-.95,p:.3},fade=[0,0,0,0,0];
+const size=()=>{W=view.clientWidth;Hh=view.clientHeight;narrow=innerWidth<=640;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(W,Hh,false);cam.aspect=W/Hh;narrow?cam.setViewOffset(W,Hh,W*.06,0,W,Hh):cam.setViewOffset(W,Hh,-W*.215,0,W,Hh);cam.updateProjectionMatrix()};
+const sizeWatch=new ResizeObserver(size);sizeWatch.observe(view);size();
+const seenWatch=new IntersectionObserver(e=>{const s=e[e.length-1].isIntersecting;if(s&&!seen){seen=s;last=0;requestAnimationFrame(tick)}seen=s});seenWatch.observe(view);
+const which=()=>{const y=innerHeight*(narrow?.72:.5);if(secs[0].getBoundingClientRect().bottom<=y)return 0;return secs.findIndex(s=>{const r=s.getBoundingClientRect();return r.top<=y&&r.bottom>y})};
+const fit=(v,h)=>{const t=Math.tan(cam.fov*Math.PI/360);return Math.max(v/(2*t),h/(2*t*cam.aspect*(narrow?1:.56)))};
+const yaws=[-.4,-.48,-.34,-.46,-.38];
+const tick=now=>{
+ if(!seen)return;const dt=last?Math.min((now-last)/1000,.05):0;last=now;if(run)clock+=dt;const t=clock;
+ const i=which();if(i!==on){on=i;keys.forEach((k,j)=>j===i?k.setAttribute('aria-current','true'):k.removeAttribute('aria-current'));want=0;view.classList.toggle('in-room',i>=0)}
+ const g=i<0?{x:1.4,y:9.4,z:0,d:fit(23.4,narrow?18.5:18.5),yaw:-.5,p:.13}:{x:.1,y:i*H+1.3,z:1.4,d:fit(5.4,11.6)+2,yaw:yaws[i],p:.17};
+ const k=still.matches?1:1-Math.exp(-dt*2.8);for(const n in g)cur[n]+=(g[n]-cur[n])*k;drag+=(want-drag)*(still.matches?1:1-Math.exp(-dt*9));
+ floors.forEach((o,j)=>{o.position.z+=((j===i?1.5:0)-o.position.z)*k;const w=i>=0&&j!==i?1:0;if(Math.abs(w-fade[j])>.002){fade[j]+=(w-fade[j])*k;for(const n in pools[j].list){const m=pools[j].list[n],u=m.userData;m.color.copy(u.c).lerp(board,fade[j]*.94);m.metalness=u.metal*(1-fade[j]);m.roughness=u.rough+(.9-u.rough)*fade[j]}}});
+ const a=cur.yaw+drag;cam.position.set(cur.x+Math.sin(a)*Math.cos(cur.p)*cur.d,cur.y+Math.sin(cur.p)*cur.d,cur.z+Math.cos(a)*Math.cos(cur.p)*cur.d);cam.lookAt(cur.x,cur.y,cur.z);
+ jib.rotation.y=.1+Math.sin(t*.2)*.28;load.rotation.y=Math.sin(t*.45)*.2;needle.rotation.z=-.5+Math.sin(t*.8)*.3;tooth.rotation.y=.35+Math.sin(t*.5)*.5;
+ boxes.forEach((b,j)=>b.position.set(-1.55+((t*.4+j*1.27)%5.08),f+.7,.9));
+ R.render(scene,cam);if(!view.classList.contains('live'))view.classList.add('live');requestAnimationFrame(tick)};
+const say=()=>stop.textContent=run?'Pause motion':'Play motion';say();stop.addEventListener('click',()=>{run=!run;say()});
+
+/* look around, or pick a floor */
+const ray=new T.Raycaster(),hit=e=>{const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);let o=ray.intersectObjects(floors,true)[0]?.object;while(o&&o.userData.i===undefined)o=o.parent;return o?o.userData.i:-1};
+cv.addEventListener('pointerdown',e=>{down={x:e.clientX,w:want,m:0};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(down){const d=e.clientX-down.x;down.m=Math.max(down.m,Math.abs(d));want=Math.max(-.7,Math.min(.8,down.w-d*.006))}else if(e.pointerType=='mouse')cv.style.cursor=hit(e)<0?'grab':'pointer'});
+cv.addEventListener('pointerup',e=>{const d=down;down=null;if(d&&d.m<6){const i=hit(e);if(i>=0)secs[i].scrollIntoView({behavior:still.matches?'auto':'smooth',block:'start'})}});
+cv.addEventListener('pointercancel',()=>down=null);
+cv.addEventListener('webglcontextlost',()=>{seen=false;view.classList.remove('live');view.classList.add('flat')});
+requestAnimationFrame(tick)};
+/* the flat drawing appears if 3D is not available */
+try{start()}catch(e){view.classList.add('flat');console.warn('3D scene not available',e)}
+}
+</script>
+</body>
+</html>
