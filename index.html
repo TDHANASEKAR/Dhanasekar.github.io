@@ -3,17 +3,25 @@
 <head>
 <meta charset="utf-8">
 <title>Dhanasekar Thiyagarajan</title>
-<meta name="claude:search" content="Interactive 3D portfolio website of Dhanasekar Thiyagarajan, a full stack .NET and Angular developer. A realistic architect's scale model holds five projects, one per floor; scrolling moves the camera into each room, and visitors can drag to look around. Also has a table of skills by project, work history and contact. Also: three.js developer portfolio, personal site, online resume.">
+<meta name="claude:search" content="Interactive 3D portfolio website of Dhanasekar Thiyagarajan, a full stack .NET and Angular developer. A realistic architect's scale model holds five projects, one per floor; scrolling moves the camera into each room, and visitors can drag to look around. A day and night switch lights the building's lamps. Also has a colour-coded chart of skills by project, a work timeline and contact. Also: three.js developer portfolio, personal site, online resume.">
 <meta name="description" content="Full stack developer in Salem, India. Angular, ASP.NET Core and SQL Server for construction, lending, manufacturing and healthcare software.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dhanasekar Thiyagarajan, full stack developer">
+<meta property="og:description" content="Five projects in Angular, ASP.NET Core and SQL Server, shown as the floors of a 3D building.">
+<meta property="og:url" content="https://tdhanasekar.github.io/">
+<meta property="og:image" content="https://tdhanasekar.github.io/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23171716' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23f2b200' d='M7 5h18v6H7z'/%3E%3Cpath fill='%23f0efea' d='M7 13h18v6H7zM7 21h18v6H7z'/%3E%3C/svg%3E">
+<script>try{const t=localStorage.getItem('theme');if(t=='dark'||t=='light')document.documentElement.dataset.theme=t}catch{}</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..700&display=swap">
 <style>
-/* An architect's model on a studio table. Colour comes from the materials in the scene; the page stays concrete, black and white, with crane yellow for the current floor only. */
-:root{color-scheme:light dark;--bg:light-dark(#d6d5d0,#1c1c1a);--ink:light-dark(#171716,#f0efea);--mute:light-dark(#4c4b47,#b4b2aa);--rule:light-dark(#a5a39c,#4a4944);--sheet:light-dark(#fff,#262623);--y:#f2b200}
+/* An architect's model on a studio table. Colour comes from the materials in the scene; the page stays concrete, black and white, with crane yellow for what is current. Each project keeps its floor's wall colour in the charts below the model. */
+:root{color-scheme:light dark;--bg:light-dark(#d6d5d0,#1c1c1a);--ink:light-dark(#171716,#f0efea);--mute:light-dark(#4c4b47,#b4b2aa);--rule:light-dark(#a5a39c,#4a4944);--sheet:light-dark(#fff,#262623);--y:#f2b200;--nav:60px;--p5:#f2b200;--p4:light-dark(#5d6e78,#8b9fab);--p3:light-dark(#25493c,#4c8a72);--p2:light-dark(#7fa69d,#a9c3bd);--p1:light-dark(#b4694c,#cf8163)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:var(--nav)}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:600;font-stretch:112%;line-height:1.05;letter-spacing:-.022em;margin:0;text-wrap:balance}
 h2{font-size:clamp(30px,3.8vw,48px)}p{margin:0;max-width:60ch;text-wrap:pretty}a{color:inherit}
@@ -27,38 +35,44 @@ h2{font-size:clamp(30px,3.8vw,48px)}p{margin:0;max-width:60ch;text-wrap:pretty}a
 <body>
 <a class="skip" href="#work">Skip to projects</a>
 <style>
-nav{display:flex;flex-wrap:wrap;gap:0 28px;justify-content:flex-end;padding:8px max(5vw,16px)}
+nav{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:0 28px;justify-content:flex-end;min-height:var(--nav);padding:8px max(5vw,16px);background:var(--bg)}
+nav a[aria-current]{box-shadow:inset 0 -3px var(--y)}
+#theme{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px;padding:0;border:0;background:none;color:inherit;cursor:pointer}#theme:hover{background:var(--sheet)}#theme svg{width:22px;height:22px}#theme[aria-pressed=false] .beam{display:none}
 nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:500;text-decoration:none}nav a:hover{text-decoration:underline;text-underline-offset:5px}
-nav span{margin-right:auto;align-self:center}
+nav .me{margin-right:auto;font-weight:600}
 .stage{display:grid;grid-template-columns:minmax(0,1fr)}.stage>*{grid-area:1/1}
-#view{position:sticky;top:0;height:100vh;align-self:start;overflow:hidden}
+#view{position:sticky;top:var(--nav);height:calc(100vh - var(--nav));align-self:start;overflow:hidden}
 #scene{position:absolute;inset:0;width:100%;height:100%;opacity:0;touch-action:pan-y;transition:opacity .7s}
 #view svg{display:none;position:absolute;right:4vw;bottom:0;width:48%;height:88%}#view svg a text{font:600 25px Archivo,Arial,sans-serif;fill:#1b1b1a}
 .live #scene{opacity:1}.flat svg{display:block!important}.flat #scene,.flat .ctl{display:none}
 .lift{position:absolute;right:max(12px,1.6vw);top:50%;transform:translateY(-50%);display:grid;background:var(--bg)}
+.lift::before{content:"";position:absolute;top:0;left:0;width:44px;height:44px;background:var(--y);opacity:0;transform:translateY(calc(var(--car,0)*44px));transition:transform .6s cubic-bezier(.3,.9,.3,1),opacity .3s}.in-room .lift::before{opacity:1}
+.lift a{position:relative}.lift a::after{content:attr(data-n);position:absolute;right:52px;padding:7px 12px;background:var(--ink);color:var(--bg);font-size:15px;line-height:1.3;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}.lift a:hover::after,.lift a:focus-visible::after{opacity:1}
 .lift a{display:grid;place-items:center;width:44px;height:44px;font:600 17px Archivo,Arial,sans-serif;font-variant-numeric:tabular-nums;text-decoration:none;color:var(--ink)}
-.lift a:hover{background:var(--sheet)}.lift a[aria-current]{background:var(--y);color:#171716}
+.lift a:not([aria-current]):hover{background:var(--sheet)}.lift a[aria-current]{color:#171716}
 .ctl{position:absolute;right:max(12px,1.6vw);bottom:10px;display:flex;align-items:center;gap:16px;font-size:15px}.in-room .ctl span{display:none}
 #motion{min-height:44px;padding:0;border:0;background:none;color:inherit;font:500 15px Archivo,Arial,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.ctl{background:var(--bg);padding-inline:12px}
 .over{position:relative;pointer-events:none}.over>*{padding-inline:max(5vw,16px)}.over a,.over .in{pointer-events:auto}
-.say{min-height:calc(100vh - 60px);display:grid;align-content:center;justify-items:start;gap:22px;padding-block:24px 80px}
-.say>*{max-width:min(41vw,560px)}h1{font-size:clamp(34px,5vw,68px)}.say p{font-size:clamp(17px,1.55vw,21px);line-height:1.45}
+.say{min-height:calc(100vh - var(--nav));display:grid;align-content:center;justify-items:start;gap:22px;padding-block:24px 80px}
+.say>*{max-width:min(41vw,560px)}.say h1{max-width:41vw}h1{font-size:clamp(34px,6vw,104px);line-height:.98;letter-spacing:-.035em}.say p{font-size:clamp(17px,1.55vw,21px);line-height:1.45}
 .go{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}
 .b{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border:0;background:var(--ink);color:var(--bg);font:600 16px Archivo,Arial,sans-serif;text-decoration:none;cursor:pointer}.b:hover{background:light-dark(#3a3936,#fff)}
 .go .l{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-underline-offset:5px}
+.fl,#work{scroll-margin-top:calc(-12.5vh - var(--nav)/2)}
+@media(max-height:780px){.fl,#work{scroll-margin-top:-50px}}
 .fl{min-height:125vh;display:grid;align-content:center;padding-block:24px}
 .fl .in{width:min(39vw,500px);margin:0}
 .fl h3{font-size:clamp(28px,3.3vw,46px)}.fl .m{margin-top:16px;font-weight:600}.fl .c{color:var(--mute)}
 .fl .d{margin-top:22px;font-size:clamp(17px,1.5vw,20px);line-height:1.45}
 .fl ul{list-style:none;margin:20px 0 0;padding:0;font-size:16px;line-height:1.45}.fl li{padding:9px 0;border-top:1px solid var(--rule)}
 .fl .t{padding-top:10px;border-top:1px solid var(--rule);font-size:15px;color:var(--mute)}.fl .t b{font-weight:600;color:var(--ink)}
-@media(max-width:640px){nav{gap:0 20px;justify-content:flex-start}nav span{display:none}
+@media(max-width:640px){:root{--nav:0px}nav{position:static;gap:0 10px;justify-content:space-between;font-size:15px}nav .me{display:none}
 .stage{display:block}#view{height:48vh;z-index:2;background:var(--bg);border-bottom:1px solid var(--rule)}#view svg{right:0;width:100%;height:96%}
-.lift{right:4px}.ctl{right:auto;left:16px;bottom:auto;top:0;padding:0;background:none}.ctl span{display:none}
-.say{min-height:0;padding-block:30px 48px}.say>*{max-width:none}h1{font-size:clamp(34px,10.5vw,44px)}
-.over .fl{min-height:0;padding-block:36px 64px;scroll-margin-top:48vh}.fl .in{width:auto}.fl h3{font-size:32px}}
+.lift{right:4px}.lift a::after{display:none}.ctl{right:auto;left:16px;bottom:auto;top:0;padding:0;background:none}.ctl span{display:none}
+.say{min-height:0;padding-block:30px 48px}.say>*,.say h1{max-width:none}h1{font-size:clamp(34px,10.5vw,44px)}
+.over .fl,.over #work{scroll-margin-top:48vh}.over .fl{min-height:0;padding-block:36px 64px}.fl .in{width:auto}.fl h3{font-size:32px}}
 </style>
-<nav aria-label="Main"><span>Salem, India</span><a href="#work">Projects</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#contact">Contact</a></nav>
+<nav aria-label="Main"><a class="me" href="#top">Dhanasekar T.</a><a href="#work">Projects</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#contact">Contact</a><button id="theme" type="button" aria-label="Night mode" title="Night mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v5M7 13a5 5 0 0110 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 14C4 9 7.5 6 12 6s8 3 8 8z" fill="currentColor"/><path class="beam" d="M8 17l-2 5M12 17v5M16 17l2 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></nav>
 <main>
 <div class="stage" id="top">
 <div id="view"><svg viewBox="0 0 640 740" role="group" aria-label="A building with one floor for each project. A crane is adding the newest floor.">
@@ -103,7 +117,7 @@ nav span{margin-right:auto;align-self:center}
 <path d="M70 295h460v10H70zM70 405h460v10H70zM70 515h460v10H70zM70 625h460v10H70z" fill="#1b1b1a"/><path d="M75 300v440M525 300v440" stroke="#1b1b1a" stroke-width="10"/>
 </svg>
 <canvas id="scene" role="img" aria-label="Scale model of a five-storey building with one project on each floor. The floor buttons go to the same projects."></canvas>
-<div class="lift" role="navigation" aria-label="Floors"><a href="#designlite" aria-label="Floor 5, DesignLite" title="DesignLite">5</a><a href="#erp" aria-label="Floor 4, ERP" title="ERP">4</a><a href="#octcredit" aria-label="Floor 3, OctCredit" title="OctCredit">3</a><a href="#ortho" aria-label="Floor 2, Orthodontic platform" title="Orthodontic platform">2</a><a href="#kohhouse" aria-label="Floor 1, Koh house" title="Koh house">1</a></div><div class="ctl"><span>Drag the model to turn it</span><button id="motion" type="button">Pause motion</button></div></div>
+<div class="lift" role="navigation" aria-label="Floors"><a href="#designlite" aria-label="Floor 5, DesignLite" data-n="DesignLite">5</a><a href="#erp" aria-label="Floor 4, ERP" data-n="ERP">4</a><a href="#octcredit" aria-label="Floor 3, OctCredit" data-n="OctCredit">3</a><a href="#ortho" aria-label="Floor 2, Orthodontic platform" data-n="Orthodontic platform">2</a><a href="#kohhouse" aria-label="Floor 1, Koh house" data-n="Koh house">1</a></div><div class="ctl"><span>Drag the model to turn it</span><button id="motion" type="button">Pause motion</button></div></div>
 <div class="over">
 <section class="say"><h1>Dhanasekar Thiyagarajan</h1><p>Full stack developer with four years’ experience in Angular, ASP.NET Core and SQL Server. Each floor of this building is a project I have worked on.</p><div class="go"><a class="b" href="#designlite">See the projects</a><a class="l" href="#contact">Email me</a></div></section>
 <div id="work"><h2 class="vh">Projects</h2></div>
@@ -125,36 +139,75 @@ nav span{margin-right:auto;align-self:center}
 
 <style>
 #skills{background:var(--sheet)}#skills h2+p,.ex h2+p{margin-top:14px;color:var(--mute)}
-table{width:100%;border-collapse:collapse;margin-top:36px}
-thead th{padding:0 8px 12px;font-weight:600;text-align:center;vertical-align:bottom;font-size:16px}thead th:first-child{text-align:left;padding-left:0}
-tbody th{padding:0 12px 0 0;height:50px;text-align:left;font-weight:500;font-size:18px;line-height:1.25}tbody tr{border-top:1px solid var(--rule)}tbody tr:last-child{border-bottom:1px solid var(--rule)}
-td{text-align:center;width:13%}td i{display:inline-block;width:100%;height:16px;background:var(--ink);vertical-align:middle}td{padding:0 3px}
-tbody tr:hover{background:light-dark(#f3f2ee,#30302c)}
-@media(max-width:640px){thead th span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block}thead th{font-size:14px}tbody th{font-size:15px;height:48px}td{width:12.5%}}
+table{width:100%;border-collapse:collapse;margin-top:44px}
+thead th{padding:0 4px 10px;font-weight:600;text-align:left;vertical-align:bottom;font-size:16px}thead th:first-child{padding-left:0}
+thead a{display:inline-flex;align-items:end;min-height:44px;text-decoration:none}thead a:hover{text-decoration:underline;text-underline-offset:5px}
+tbody th{padding:0 16px 0 0;height:46px;text-align:left;font-weight:500;font-size:18px;line-height:1.2}
+td{width:13.5%;height:46px;padding:1px}td i{display:block;height:44px;background:var(--c)}td:not(:has(i)){background:linear-gradient(var(--rule),var(--rule)) 50%/6px 1px no-repeat}
+td:nth-child(2){--c:var(--p5)}td:nth-child(3){--c:var(--p4)}td:nth-child(4){--c:var(--p3)}td:nth-child(5){--c:var(--p2)}td:nth-child(6){--c:var(--p1)}
+/* point at a technology or a project and the rest steps back */
+td i{transition:opacity .2s}
+@media(hover:hover){tbody:has(tr:hover) tr:not(:hover) i{opacity:.22}
+table:has(th:nth-child(2) a:is(:hover,:focus-visible)) td:not(:nth-child(2)) i,table:has(th:nth-child(3) a:is(:hover,:focus-visible)) td:not(:nth-child(3)) i,table:has(th:nth-child(4) a:is(:hover,:focus-visible)) td:not(:nth-child(4)) i,table:has(th:nth-child(5) a:is(:hover,:focus-visible)) td:not(:nth-child(5)) i,table:has(th:nth-child(6) a:is(:hover,:focus-visible)) td:not(:nth-child(6)) i{opacity:.15}}
+@media(max-width:640px){thead th:not(:first-child){text-align:center}thead th span{writing-mode:vertical-rl;transform:rotate(180deg)}thead th{font-size:14px}thead a{min-width:0;width:100%;justify-content:center}thead th:not(:first-child){padding-inline:0}tbody th{font-size:15px;padding-right:8px}td{width:12.5%}}
 </style>
-<section class="band" id="skills"><div class="in"><h2>What I used, and where</h2><p>Filled blocks mark the technologies each project ran on.</p>
-<table><thead><tr><th scope="col">Technology</th><th scope="col"><span>DesignLite</span></th><th scope="col"><span>ERP</span></th><th scope="col"><span>OctCredit</span></th><th scope="col"><span>Orthodontic</span></th><th scope="col"><span>Koh house</span></th></tr></thead><tbody><tr><th scope="row">SQL Server</th><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td></tr><tr><th scope="row">C# and ASP.NET Core Web API</th><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">Angular</th><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">AngularJS</th><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">React</th><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">Entity Framework</th><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td></tr><tr><th scope="row">Stored procedures and views</th><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">Azure</th><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">Microservices</th><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">IIS deployment</th><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">ASP.NET MVC</th><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td></tr><tr><th scope="row">Bootstrap and jQuery</th><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td></tr></tbody></table></div></section>
+<section class="band" id="skills"><div class="in"><h2>What I used, and where</h2><p>Each column is a project, in the colour of its floor. Choose a name to visit it.</p>
+<table><thead><tr><th scope="col">Technology</th><th scope="col"><a href="#designlite"><span>DesignLite</span></a></th><th scope="col"><a href="#erp"><span>ERP</span></a></th><th scope="col"><a href="#octcredit"><span>OctCredit</span></a></th><th scope="col"><a href="#ortho"><span>Orthodontic</span></a></th><th scope="col"><a href="#kohhouse"><span>Koh house</span></a></th></tr></thead><tbody><tr><th scope="row">SQL Server</th><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td></tr><tr><th scope="row">C# and ASP.NET Core Web API</th><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">Angular</th><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">AngularJS</th><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">React</th><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">Entity Framework</th><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td></tr><tr><th scope="row">Stored procedures and views</th><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">Azure</th><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">Microservices</th><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">IIS deployment</th><td><i></i><b class="vh">Used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td></tr><tr><th scope="row">ASP.NET MVC</th><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td></tr><tr><th scope="row">Bootstrap and jQuery</th><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><b class="vh">Not used</b></td><td><i></i><b class="vh">Used</b></td></tr></tbody></table></div></section>
 
 <style>
 .job{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,5fr);gap:6px clamp(20px,4vw,56px);padding:26px 0;border-top:1px solid var(--rule)}.job:first-of-type{margin-top:36px}
 .job h3{font-size:clamp(22px,2vw,28px)}.job .w{font-weight:600}
+/* the site programme: months counted from January 2022, --n is the length of the chart */
+.pg{--n:61;position:relative;margin:44px 0 clamp(40px,5vw,72px);--l:210px}
+.pg p{display:grid;grid-template-columns:var(--l) minmax(0,1fr);align-items:center;max-width:none;height:40px}
+.pg p.e{font-weight:600;margin-top:18px}.pg p>span{position:relative;height:100%}
+.pg p i{position:absolute;top:4px;bottom:4px;left:calc(var(--s)/var(--n)*100%);width:calc((var(--t,var(--n)) - var(--s))/var(--n)*100%);background:var(--c,var(--ink))}.pg p.e i{top:14px;bottom:14px}
+.pg .yr{position:absolute;inset:0 0 0 var(--l);pointer-events:none}.pg .yr b{position:absolute;top:0;bottom:0;left:calc(var(--k)*12/var(--n)*100%);padding-left:8px;border-left:1px solid var(--rule);font-weight:500;font-size:15px;color:var(--mute);line-height:1}
+.pg .rows{position:relative;padding-top:18px}
+@media(max-width:760px){.pg{--l:0px}.pg p{grid-template-columns:minmax(0,1fr);height:auto;margin-top:10px;font-size:15px}.pg p>span{height:26px}.pg p.e i{top:9px;bottom:9px}.pg p>em{position:relative;justify-self:start;padding-right:8px;background:var(--bg)}.pg .yr b{padding-left:5px;font-size:14px}}
+.pg em{font-style:normal}
 @media(max-width:760px){.job{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band ex" id="experience"><div class="in"><h2>Experience and education</h2>
+<div class="pg" id="pg" role="img" aria-label="Timeline from 2022 to today. Innomax Software Solution, March 2022 to May 2023: Koh house. iSYS Technologies, since August 2023: Orthodontic platform, August 2023 to June 2025; OctCredit, November 2025 to February 2026; DesignLite, since March 2026; ERP, May to June 2026."><div class="yr"><b style="--k:0">2022</b><b style="--k:1">2023</b><b style="--k:2">2024</b><b style="--k:3">2025</b><b style="--k:4">2026</b></div><div class="rows">
+<p class="e"><em>Innomax</em><span><i style="--s:2;--t:17"></i></span></p>
+<p><em>Koh house</em><span><i style="--s:2;--t:17;--c:var(--p1)"></i></span></p>
+<p class="e"><em>iSYS Technologies</em><span><i style="--s:19"></i></span></p>
+<p><em>Orthodontic platform</em><span><i style="--s:19;--t:42;--c:var(--p2)"></i></span></p>
+<p><em>OctCredit</em><span><i style="--s:46;--t:50;--c:var(--p3)"></i></span></p>
+<p><em>DesignLite</em><span><i style="--s:50;--c:var(--p5)"></i></span></p>
+<p><em>ERP</em><span><i style="--s:52;--t:54;--c:var(--p4)"></i></span></p></div></div>
 <div class="job"><p class="w">Since August 2023</p><h3>iSYS Technologies</h3><p>Full stack developer, Chennai and Delhi. Client projects for L&amp;T Construction, LNVS Fintech and Telliant Systems, plus the ERP. Sprint planning, code reviews, testing and production support in Agile teams.</p></div>
 <div class="job"><p class="w">March 2022 to May 2023</p><h3>Innomax Software Solution</h3><p>.NET developer, Salem. ASP.NET MVC development for Koh house.</p></div>
 <div class="job"><p class="w">August 2017 to April 2020</p><h3>Bachelor of Engineering</h3><p>Institute of Road and Transport Technologies.</p></div></div></section>
 
 <style>
-.ct{background:#171716;color:#f0efea}.ct .in{display:grid;gap:20px;justify-items:start}
-.em{font-weight:600;font-stretch:112%;font-size:clamp(22px,5.4vw,72px);line-height:1.1;letter-spacing:-.025em;text-decoration-thickness:2px;text-underline-offset:.14em;overflow-wrap:anywhere}.em:hover{text-decoration-color:var(--y)}
-.ct .b{background:#f0efea;color:#171716}.ct .b:hover{background:#fff}.ct :focus-visible{outline-color:#f0efea}
+.ct{position:relative;overflow:hidden;padding-top:0;background:#171716;color:#f0efea}.ct .in{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start}
+.jib{display:block;position:relative;z-index:1;width:calc(100% + 2*max(5vw,16px));height:58px;margin:0 calc(-1*max(5vw,16px));background:#171716}
+.ct h2{margin-top:clamp(36px,5vw,72px);max-width:8em}
+.hang{position:relative;width:100%;margin-top:28px}.hang>svg{position:relative;display:block;width:100%;height:clamp(60px,9vw,120px);overflow:visible}
+.hang::before{content:"";position:absolute;left:calc(50% - 5px);bottom:100%;width:10px;height:600px;border:solid #8d8b84;border-width:0 2px}
+.em{display:block;padding:clamp(16px,2.4vw,34px) 12px;border:solid #7a2f20;border-width:clamp(8px,1vw,14px) 0;background:#9c4230;color:#fff;text-align:center;font-weight:600;font-stretch:112%;font-size:clamp(20px,5.7vw,84px);line-height:1.1;letter-spacing:-.025em;text-decoration:none}.em:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.14em}
+.ct .b{margin-top:28px;background:#f0efea;color:#171716}.ct .b:hover{background:#fff}.ct :focus-visible{outline-color:#f0efea}
+@media(max-width:640px){.ct h2{order:1;max-width:none}.hang{margin-top:44px}.ct .b{order:2}.ft{order:3}}
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.hang{animation:lower linear both;animation-timeline:view();animation-range:entry 0% cover 40%}@keyframes lower{from{transform:translateY(-70px)}}}}
 .ft{margin-top:clamp(32px,6vw,88px);font-size:15px;display:flex;flex-wrap:wrap;gap:8px 28px;width:100%;justify-content:space-between}.ft a{min-height:44px}
 </style>
-<section class="band ct" id="contact"><div class="in"><h2>Hiring, or have a project?</h2><a class="em" href="mailto:tdhanasekar99@gmail.com">tdhanasekar99@gmail.com</a><button class="b" id="copy" type="button" aria-live="polite">Copy email address</button>
+<section class="band ct" id="contact"><svg class="jib" aria-hidden="true"><defs><pattern id="lat" width="56" height="58" patternUnits="userSpaceOnUse"><path d="M0 12h56M0 46h56M0 46l28-34 28 34" fill="none" stroke="#f2b200" stroke-width="5"/></pattern></defs><rect width="100%" height="58" fill="url(#lat)"/><svg x="50%" overflow="visible"><path d="M-34 44h68v14h-68z" fill="#8d8b84"/></svg></svg>
+<div class="in"><h2>Hiring, or have a project?</h2><div class="hang"><svg aria-hidden="true"><line x1="50%" y1="18" x2="14%" y2="100%" stroke="#8d8b84" stroke-width="2"/><line x1="50%" y1="18" x2="86%" y2="100%" stroke="#8d8b84" stroke-width="2"/><svg x="50%" overflow="visible"><path d="M-16-14h32v36h-32z" fill="#f2b200"/></svg></svg><a class="em" href="mailto:tdhanasekar99@gmail.com">tdhanasekar99@gmail.com</a></div><button class="b" id="copy" type="button" aria-live="polite">Copy email address</button>
 <footer class="ft"><span>Dhanasekar Thiyagarajan, Salem, India</span><a href="#top">Back to top</a></footer></div></section>
 </main>
 <script>{
+const root=document.documentElement,sw=document.getElementById('theme'),os=matchMedia('(prefers-color-scheme:dark)');
+const night=()=>root.dataset.theme?root.dataset.theme=='dark':os.matches,mark=()=>sw.setAttribute('aria-pressed',night());
+mark();os.addEventListener('change',mark);sw.addEventListener('click',()=>{root.dataset.theme=night()?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch{}mark()});
+/* the menu marks the section being read */
+const links=[['.stage','work'],['#skills','skills'],['#experience','experience'],['#contact','contact']].map(([s,i])=>[document.querySelector(s),document.querySelector('nav a[href="#'+i+'"]')]),first=document.getElementById('designlite');
+const where=()=>{const y=innerHeight*.5;let on=null;for(const[s,l]of links)if((s.className=='stage'?first:s).getBoundingClientRect().top<=y)on=l;if(scrollY+innerHeight>=root.scrollHeight-4)on=links[3][1];for(const[,l]of links)l===on?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current')};
+where();addEventListener('scroll',where,{passive:true});addEventListener('resize',where);
+/* the timeline runs to this month */
+const d=new Date(),n=Math.max(61,(d.getFullYear()-2022)*12+d.getMonth()+1),pg=document.getElementById('pg');pg.style.setProperty('--n',n);
+for(let k=5;k*12<n-5;k++){const y=document.createElement('b');y.style.setProperty('--k',k);y.textContent=2022+k;pg.firstElementChild.append(y)}
 const b=document.getElementById('copy');
 b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('tdhanasekar99@gmail.com');b.textContent='Email address copied'}catch{b.textContent='Select the address above to copy it'}setTimeout(()=>b.textContent='Copy email address',2500)});
 }</script>
@@ -216,9 +269,11 @@ for(let i=0;i<5;i++){
   for(const x of[-3,-1.5,0,1.5,3])C(g,.02,.02,.5,x,H,-2.62,'black',8);for(let j=0;j<8;j++)B(g,.03,.75,.03,-3.9+j*1.115,.42,2.68,'yellow');B(g,7.9,.03,.03,0,1.14,2.68,'yellow');B(g,7.9,.03,.03,0,.8,2.68,'yellow')}
  const k=document.createElement('canvas');k.width=2048;k.height=100;const x=new T.CanvasTexture(k);x.encoding=T.sRGBEncoding;x.anisotropy=16;
  const s=new T.Mesh(new T.PlaneGeometry(8.4,.41),new T.MeshBasicMaterial({map:x,transparent:true,toneMapped:false}));s.position.set(0,.21,2.812);g.add(s);signs.push([k,x]);
- if(i<4){const l=new T.PointLight('#ffd9a0',0,7,1.8);l.position.set(-.4,2,.9);g.add(l);glow.push(l);for(const x of[-2.2,1.6]){C(g,.012,.012,.42,x,H-.42,.9,'black',6);C(g,.06,.2,.16,x,H-.56,.9,'black')}}
+ const l=new T.PointLight('#ffd9a0',0,7,1.8);l.position.set(-.4,2,.9);g.add(l);glow.push(l);if(i==4){C(g,.03,.03,1.9,-3.7,.42,2.2,'black',8);B(g,.42,.3,.12,-3.7,2.25,2.2,'yellow').rotation.y=-.8}
+ else{for(const x of[-2.2,1.6]){C(g,.012,.012,.42,x,H-.42,.9,'black',6);C(g,.06,.2,.16,x,H-.56,.9,'black')}}
 }
-const letter=()=>signs.forEach(([k,x],i)=>{const c=k.getContext('2d');c.clearRect(0,0,2048,100);c.fillStyle='#1b1b1a';c.font='600 66px Archivo,Arial,sans-serif';c.textBaseline='middle';c.fillText(names[i],26,54);x.needsUpdate=true});
+const dark=matchMedia('(prefers-color-scheme:dark)'),isNight=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':dark.matches};
+const letter=()=>signs.forEach(([k,x],i)=>{const c=k.getContext('2d');c.clearRect(0,0,2048,100);c.font='600 66px Archivo,Arial,sans-serif';c.textBaseline='middle';if(isNight()){c.fillStyle='#171716';c.fillRect(0,4,c.measureText(names[i]).width+56,92)}c.fillStyle=isNight()?'#ffdf9c':'#1b1b1a';c.fillText(names[i],26,54);x.needsUpdate=true});
 letter();document.fonts?.load('600 66px Archivo').then(letter,()=>{});
 const f=.47,[koh,ort,oct,erp,des]=floors;
 
@@ -290,14 +345,18 @@ for(const z of[-.25,.25])bar(jib,[0,.3,z],[0,2.8,0],.09,Y);bar(jib,[0,2.75,0],[-
 const load=new T.Group();load.position.set(-6.5,.22,0);jib.add(load);B(load,.5,.14,.7,0,0,0,'black');for(const z of[-.06,.06])bar(load,[0,0,z],[0,-1.2,z],.02,'black');B(load,.16,.24,.12,0,-1.35,0,Y);for(const s of[-1,1])bar(load,[0,-1.3,0],[s*1.25,-1.95,0],.02,'black');B(load,3.2,.05,.34,0,-2,0,'primer');B(load,3.2,.26,.05,0,-2.24,0,'primer');B(load,3.2,.05,.34,0,-2.28,0,'primer');
 
 /* light */
-const sun=new T.DirectionalLight('#fff',1);sun.position.set(-13,24,19);sun.target.position.set(1,6,0);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sun.shadow.radius=5;
+const sun=new T.DirectionalLight('#fff',1);sun.position.set(-13,24,19);sun.target.position.set(1,6,0);sun.castShadow=true;{const q=innerWidth<=640?2048:4096;sun.shadow.mapSize.set(q,q)};sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sun.shadow.radius=5;
 Object.assign(sun.shadow.camera,{left:-15,right:17,top:15,bottom:-15,near:1,far:70});scene.add(sun,sun.target);
-const dark=matchMedia('(prefers-color-scheme:dark)');let envI=1;
-const paint=()=>{const t=document.documentElement.dataset.theme,n=t?t=='dark':dark.matches;envI=n?.2:.6;sun.intensity=n?.55:2.5;sun.color.set(n?'#b9c6e6':'#fff1dc');R.toneMappingExposure=n?1.05:.86;catcher.material.opacity=n?.5:.24;glow.forEach(l=>l.intensity=n?2.6:.35);for(const p of[shared,...pools])for(const k in p.list)p.list[k].envMapIntensity=envI};
-paint();dark.addEventListener('change',paint);const themeWatch=new MutationObserver(paint);themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+/* dusk and dawn: the light eases to its new level and the lamps come on */
+const lit={env:.6,sun:2.5,exp:.86,sh:.24,n:0},dayC=new T.Color('#fff1dc'),nightC=new T.Color('#b9c6e6');let goal=lit;
+const paint=()=>{goal=isNight()?{env:.2,sun:.55,exp:1.05,sh:.5,n:1}:{env:.6,sun:2.5,exp:.86,sh:.24,n:0};letter()};
+const light=(k,i)=>{let moved=false;for(const q in lit){const e=goal[q]-lit[q];if(Math.abs(e)>.0005){lit[q]+=e*k;moved=true}}
+ glow.forEach((l,j)=>{const w=.35+lit.n*(i<0||i===j?2.5:.45);l.intensity+=(w-l.intensity)*k});
+ if(moved){sun.intensity=lit.sun;sun.color.copy(dayC).lerp(nightC,lit.n);R.toneMappingExposure=lit.exp;catcher.material.opacity=lit.sh;for(const p of[shared,...pools])for(const q in p.list)p.list[q].envMapIntensity=lit.env}};
+paint();Object.assign(lit,goal);for(const q in lit)lit[q]+=.001;light(1,-1);dark.addEventListener('change',paint);const themeWatch=new MutationObserver(paint);themeWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
 /* camera follows the page */
-let W=1,Hh=1,narrow=false,on=-2,drag=0,want=0,down=null,seen=true,last=0,clock=2,run=!still.matches;
+let hov=-1,born=0,built=still.matches||scrollY>innerHeight*.5,W=1,Hh=1,narrow=false,on=-2,drag=0,want=0,down=null,seen=true,last=0,clock=2,run=!still.matches;
 const cur={x:1,y:8.6,z:0,d:75,yaw:-.95,p:.3},fade=[0,0,0,0,0];
 const size=()=>{W=view.clientWidth;Hh=view.clientHeight;narrow=innerWidth<=640;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(W,Hh,false);cam.aspect=W/Hh;narrow?cam.setViewOffset(W,Hh,W*.06,0,W,Hh):cam.setViewOffset(W,Hh,-W*.215,0,W,Hh);cam.updateProjectionMatrix()};
 const sizeWatch=new ResizeObserver(size);sizeWatch.observe(view);size();
@@ -307,10 +366,13 @@ const fit=(v,h)=>{const t=Math.tan(cam.fov*Math.PI/360);return Math.max(v/(2*t),
 const yaws=[-.4,-.48,-.34,-.46,-.38];
 const tick=now=>{
  if(!seen)return;const dt=last?Math.min((now-last)/1000,.05):0;last=now;if(run)clock+=dt;const t=clock;
- const i=which();if(i!==on){on=i;keys.forEach((k,j)=>j===i?k.setAttribute('aria-current','true'):k.removeAttribute('aria-current'));want=0;view.classList.toggle('in-room',i>=0)}
+ const i=which();if(i!==on){on=i;if(i>=0)view.style.setProperty('--car',4-i);keys.forEach((k,j)=>j===i?k.setAttribute('aria-current','true'):k.removeAttribute('aria-current'));want=0;view.classList.toggle('in-room',i>=0)}
  const g=i<0?{x:1.4,y:9.4,z:0,d:fit(23.4,narrow?18.5:18.5),yaw:-.5,p:.13}:{x:.1,y:i*H+1.3,z:1.4,d:fit(5.4,11.6)+2,yaw:yaws[i],p:.17};
  const k=still.matches?1:1-Math.exp(-dt*2.8);for(const n in g)cur[n]+=(g[n]-cur[n])*k;drag+=(want-drag)*(still.matches?1:1-Math.exp(-dt*9));
- floors.forEach((o,j)=>{o.position.z+=((j===i?1.5:0)-o.position.z)*k;const w=i>=0&&j!==i?1:0;if(Math.abs(w-fade[j])>.002){fade[j]+=(w-fade[j])*k;for(const n in pools[j].list){const m=pools[j].list[n],u=m.userData;m.color.copy(u.c).lerp(board,fade[j]*.94);m.metalness=u.metal*(1-fade[j]);m.roughness=u.rough+(.9-u.rough)*fade[j]}}});
+ light(still.matches?1:1-Math.exp(-dt*3.2),i);
+ /* on arrival the floors are set down one by one */
+ if(!built){born=born||now;const s=(now-born)/1000;built=i>=0||s>2.4;floors.forEach((o,j)=>{const u=built?1:Math.max(0,Math.min(1,(s-j*.3)/1.1));o.visible=u>0;o.position.y=j*H+Math.pow(1-u,3)*7})}
+ floors.forEach((o,j)=>{o.position.z+=((j===i?1.5:j===hov?.7:0)-o.position.z)*k;const w=i>=0&&j!==i?1:0;if(Math.abs(w-fade[j])>.002){fade[j]+=(w-fade[j])*k;for(const n in pools[j].list){const m=pools[j].list[n],u=m.userData;m.color.copy(u.c).lerp(board,fade[j]*.94);m.metalness=u.metal*(1-fade[j]);m.roughness=u.rough+(.9-u.rough)*fade[j]}}});
  const a=cur.yaw+drag;cam.position.set(cur.x+Math.sin(a)*Math.cos(cur.p)*cur.d,cur.y+Math.sin(cur.p)*cur.d,cur.z+Math.cos(a)*Math.cos(cur.p)*cur.d);cam.lookAt(cur.x,cur.y,cur.z);
  jib.rotation.y=.1+Math.sin(t*.2)*.28;load.rotation.y=Math.sin(t*.45)*.2;needle.rotation.z=-.5+Math.sin(t*.8)*.3;tooth.rotation.y=.35+Math.sin(t*.5)*.5;
  boxes.forEach((b,j)=>b.position.set(-1.55+((t*.4+j*1.27)%5.08),f+.7,.9));
@@ -320,7 +382,7 @@ const say=()=>stop.textContent=run?'Pause motion':'Play motion';say();stop.addEv
 /* look around, or pick a floor */
 const ray=new T.Raycaster(),hit=e=>{const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);let o=ray.intersectObjects(floors,true)[0]?.object;while(o&&o.userData.i===undefined)o=o.parent;return o?o.userData.i:-1};
 cv.addEventListener('pointerdown',e=>{down={x:e.clientX,w:want,m:0};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(down){const d=e.clientX-down.x;down.m=Math.max(down.m,Math.abs(d));want=Math.max(-.7,Math.min(.8,down.w-d*.006))}else if(e.pointerType=='mouse')cv.style.cursor=hit(e)<0?'grab':'pointer'});
+cv.addEventListener('pointermove',e=>{if(down){const d=e.clientX-down.x;down.m=Math.max(down.m,Math.abs(d));want=Math.max(-.7,Math.min(.8,down.w-d*.006))}else if(e.pointerType=='mouse'){hov=hit(e);cv.style.cursor=hov<0?'grab':'pointer'}});cv.addEventListener('pointerleave',()=>hov=-1);
 cv.addEventListener('pointerup',e=>{const d=down;down=null;if(d&&d.m<6){const i=hit(e);if(i>=0)secs[i].scrollIntoView({behavior:still.matches?'auto':'smooth',block:'start'})}});
 cv.addEventListener('pointercancel',()=>down=null);
 cv.addEventListener('webglcontextlost',()=>{seen=false;view.classList.remove('live');view.classList.add('flat')});
